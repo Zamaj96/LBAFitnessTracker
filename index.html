@@ -531,7 +531,8 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted)}
     <h1 id="authTitle">Your training, your account</h1>
     <p>Register or sign in to keep your workouts, health check-ins and training blocks private and synced.</p>
     <form id="authForm">
-      <label>Email address<input id="authEmail" type="email" autocomplete="email" required></label>
+      <label>Email or username<input id="authEmail" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+      <label>Username (optional, for new accounts)<input id="authUser" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20"></label>
       <label>Password<input id="authPass" type="password" autocomplete="current-password" required></label>
       <div class="cloud-actions"><button class="btn primary" type="submit" name="action" value="signin">Sign in</button>
       <button class="btn" type="submit" name="action" value="signup">Create account</button></div>
@@ -2891,34 +2892,54 @@ return dashboardStatus;
       $('authForm').hidden = false; $('authPanel').hidden = false;
     }
   }
-  $('authForm').addEventListener('submit', async e => {
-    e.preventDefault(); busy(true);
-    const action = e.submitter ? e.submitter.value : 'signin';
-    const email = $('authEmail').value.trim(), password = $('authPass').value;
-    try {
-      if (!email || !password) throw Error('Enter an email and password.');
-      if (action === 'signup' && password.length < 8) throw Error('Use at least 8 characters for your password.');
-      const path = action === 'signup' ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password';
-      const result = await request(path,{method:'POST',body:JSON.stringify({email,password})});
-      if (!result || !result.access_token) {
-        report('Account requested. Check your email for a confirmation link, then sign in.');
-        return;
+async function loginEmail(value) {
+  if (value.includes('@')) return value;
+  const email = await request('/rest/v1/rpc/email_for_login',{method:'POST',body:JSON.stringify({p_login:value})});
+  if (!email) throw Error('No account found with that username.');
+  return email;
+}
+$('authForm').addEventListener('submit', async e => {
+  e.preventDefault(); busy(true);
+  const action = e.submitter ? e.submitter.value : 'signin';
+  const login = $('authEmail').value.trim(), password = $('authPass').value, username = $('authUser').value.trim();
+  try {
+    if (!login || !password) throw Error('Enter your email or username, and your password.');
+    let result;
+    if (action === 'signup') {
+      if (!login.includes('@')) throw Error('Use your email address to create an account.');
+      if (password.length < 8) throw Error('Use at least 8 characters for your password.');
+      const body = {email:login, password};
+      if (username) {
+        if (!/^[A-Za-z0-9_.]{3,20}$/.test(username)) throw Error('Username must be 3–20 letters, numbers, dots or underscores.');
+        const free = await request('/rest/v1/rpc/username_available',{method:'POST',body:JSON.stringify({p_username:username})});
+        if (!free) throw Error('That username is already taken.');
+        body.data = {username};
       }
-      updateTokens(result);
-      const who = await validUser(); await launch(who);resetInactivityTimer();
-    } catch(e) { report(errorText(e), true); }
-    finally { busy(false); }
-  });
-  $('forgotPassword').addEventListener('click', async () => {
-    const email = $('authEmail').value.trim();
-    if (!email) { report('Enter your email address first.', true); return; }
-    busy(true);
-    try {
-      await request('/auth/v1/recover', {method:'POST',body:JSON.stringify({email})});
-      report('If this email has an account, a password-reset link will be sent.');
-    } catch(e) { report(errorText(e), true); }
-    finally { busy(false); }
-  });
+      result = await request('/auth/v1/signup',{method:'POST',body:JSON.stringify(body)});
+    } else {
+      const email = await loginEmail(login);
+      result = await request('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});
+    }
+    if (!result || !result.access_token) {
+      report('Account requested. Check your email for a confirmation link, then sign in.');
+      return;
+    }
+    updateTokens(result);
+    const who = await validUser(); await launch(who); resetInactivityTimer();
+  } catch(e) { report(errorText(e), true); }
+  finally { busy(false); }
+});
+$('forgotPassword').addEventListener('click', async () => {
+  const login = $('authEmail').value.trim();
+  if (!login) { report('Enter your email or username first.', true); return; }
+  busy(true);
+  try {
+    const email = await loginEmail(login);
+    await request('/auth/v1/recover', {method:'POST',body:JSON.stringify({email})});
+    report('If this account exists, a password-reset link will be sent.');
+  } catch(e) { report(errorText(e), true); }
+  finally { busy(false); }
+});
   $('passwordForm').addEventListener('submit', async e => {
     e.preventDefault(); busy(true);
     try {
