@@ -2574,7 +2574,7 @@ return dashboardStatus;
     } else element.textContent = (username || signedInUser?.email || 'U').trim().slice(0,1).toUpperCase();
   }
   function refreshAccountUI() {
-    const p=preferences(),username=String(p.username||'').trim();
+    const p=preferences(),username=String(p.username||signedInUser?.user_metadata?.username||'').trim();
     $('accountLabel').textContent=username||'My account';
     $('menuUser').textContent=username ? username+' · '+(signedInUser?.email||'') : (signedInUser?.email||'');
     imageAvatar($('menuAvatar'),p.avatar,username);
@@ -2628,17 +2628,18 @@ return dashboardStatus;
     catch(ex){e.target.value='';feedback('profileFeedback',errorText(ex),true);}
   });
   $('removeAvatar').addEventListener('click',()=>{avatarDraft=null;$('profileImage').value='';imageAvatar($('profileAvatar'),null,$('profileUsername').value);feedback('profileFeedback','Picture removed · Save my account to keep it.');});
-  $('profileForm').addEventListener('submit',e=>{
-    e.preventDefault();
-    try {
-      const username=$('profileUsername').value.trim(),title=$('profilePlanTitle').value.trim();
-      if (!title || title.length>70) throw Error('Enter a plan title (up to 70 characters).');
-      if (username.length>40) throw Error('Username is too long.');
-      dashboard.setPlanTitle(title);
-      savePreferences({username,avatar:avatarDraft});refreshAccountUI();
-      feedback('profileFeedback','Saved · syncing to cloud');
-    } catch(ex){feedback('profileFeedback',errorText(ex),true);}
-  });
+  $('profileForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try {
+    const username=$('profileUsername').value.trim(),title=$('profilePlanTitle').value.trim();
+    if (!title || title.length>70) throw Error('Enter a plan title (up to 70 characters).');
+    if (username && !/^[A-Za-z0-9_.]{3,20}$/.test(username)) throw Error('Username must be 3–20 letters, numbers, dots or underscores.');
+    await request('/rest/v1/rpc/set_my_username',{method:'POST',body:JSON.stringify({p_username:username})},true);
+    dashboard.setPlanTitle(title);
+    savePreferences({username,avatar:avatarDraft});refreshAccountUI();
+    feedback('profileFeedback','Saved · you can sign in with '+(username?username+' or ':'')+'your email');
+  } catch(ex){feedback('profileFeedback',errorText(ex),true);}
+});
   $('accountPasswordForm').addEventListener('submit',async e=>{
     e.preventDefault();const a=$('accountNewPassword').value,b=$('accountConfirmPassword').value;
     if(a.length<8 || a!==b){feedback('accountPasswordFeedback','Use at least 8 characters and make sure the passwords match.',true);return;}
