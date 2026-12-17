@@ -2836,7 +2836,7 @@ return dashboardStatus;
         if (!different) return;
         if (dashboard.isBusy() || document.querySelector('dialog[open]')) {
           status('New changes on another device · Refresh when you finish your workout.');
-        } else location.reload();
+        } else status('New changes from another device · tap ↻ Refresh to load them.');
       } catch (e) { status('Connection check failed · ' + errorText(e),true); }
     },45000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && cloud.hasPending()) cloud.sync().catch(() => {}); });
