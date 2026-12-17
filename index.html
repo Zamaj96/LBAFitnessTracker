@@ -2713,10 +2713,9 @@ function checkInactivity() {
     stopInactivityTimer();
     localStorage.removeItem(LAST_ACTIVITY_KEY);
 
-    // Use the app's existing sign-out routine here.
-    // It must revoke/clear the saved authentication session
-    // and display the login screen.
-    return;
+ keepTokens(null);
+location.reload();
+return;
   }
 
   const remaining = INACTIVITY_LIMIT -
