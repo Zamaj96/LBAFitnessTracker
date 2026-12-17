@@ -525,7 +525,7 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted)}
 </style>
 </head>  
 <body>  
-<main id="authPanel" class="cloud-auth" aria-labelledby="authTitle">
+<main id="authPanel" class="cloud-auth" hidden aria-labelledby="authTitle">
   <div class="cloud-auth-card">
     <p class="cloud-brand">LBA <strong>FITNESS TRACKER</strong></p>
     <h1 id="authTitle">Your training, your account</h1>
@@ -2792,6 +2792,7 @@ return dashboardStatus;
     if (!rows.length && legacy.size && !$('legacyPanel').dataset.handled) {
       $('authForm').hidden = true;
       $('legacyPanel').hidden = false;
+      $('authPanel').hidden = false;
       report('Signed in as ' + who.email + '. Previous dashboard data was found in this browser.');
       $('legacyYes').onclick = async () => {
         busy(true);
@@ -2867,26 +2868,27 @@ return dashboardStatus;
   ['pointerdown','keydown','scroll','touchstart'].forEach(k=>document.addEventListener(k,resetInactivityTimer,{passive:true}));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkInactivity();});
   async function begin() {
-    showLogin();
+    showLogin(); $('authPanel').hidden = true;
     const callback = new URLSearchParams(location.hash.slice(1));
     if (callback.has('access_token') && callback.has('refresh_token')) {
       updateTokens({ access_token: callback.get('access_token'), refresh_token: callback.get('refresh_token'), expires_in: Number(callback.get('expires_in')) || 3600 });
       history.replaceState(null,'',location.pathname + location.search);
       if (callback.get('type') === 'recovery') {
+        $('authPanel').hidden = false;
         $('authForm').hidden = true; $('passwordForm').hidden = false;
         report('Choose a new password for your account.'); return;
       }
     }
     if (!tokens) tokens = getTokens();
-    if (!tokens) return;
+    if (!tokens) { $('authPanel').hidden = false; return; }
     const last=Number(window.localStorage.getItem(LAST_ACTIVITY_KEY));
-    if(last && Date.now()-last>=INACTIVITY_LIMIT){clearInactivity();keepTokens(null);return;}
+    if(last && Date.now()-last>=INACTIVITY_LIMIT){clearInactivity();keepTokens(null);$('authPanel').hidden = false;return;}
     if(!last)window.localStorage.setItem(LAST_ACTIVITY_KEY,String(Date.now()));
     try { const who = await validUser(); await launch(who);checkInactivity(); }
     catch(e) {
       // Keep the session for network/database setup errors. Never display private data until verified.
       report(errorText(e),true);
-      $('authForm').hidden = false;
+      $('authForm').hidden = false; $('authPanel').hidden = false;
     }
   }
   $('authForm').addEventListener('submit', async e => {
