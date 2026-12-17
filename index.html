@@ -2485,7 +2485,7 @@ return dashboardStatus;
   }
   function showLogin() {
     app.hidden = true; authPanel.hidden = false; $('cloudBar').hidden = true;
-    $('legacyPanel').hidden = true; $('changePassword').hidden = true;
+    $('legacyPanel').hidden = true; $('passwordForm').hidden = true;
     $('authForm').hidden = false;
   }
   function busy(on) {
@@ -2688,7 +2688,7 @@ return dashboardStatus;
       updateTokens({ access_token: callback.get('access_token'), refresh_token: callback.get('refresh_token'), expires_in: Number(callback.get('expires_in')) || 3600 });
       history.replaceState(null,'',location.pathname + location.search);
       if (callback.get('type') === 'recovery') {
-        $('authForm').hidden = true; $('changePassword').hidden = false;
+        $('authForm').hidden = true; $('passwordForm').hidden = false;
         report('Choose a new password for your account.'); return;
       }
     }
@@ -2734,7 +2734,7 @@ return dashboardStatus;
     try {
       if ($('newPassword').value.length < 8) throw Error('Choose at least 8 characters.');
       await request('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:$('newPassword').value})},true);
-      $('changePassword').hidden = true;
+      $('passwordForm').hidden = true;
       const who = await validUser(); await launch(who);
     } catch(e) { report(errorText(e), true); }
     finally { busy(false); }
