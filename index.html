@@ -493,6 +493,16 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted)}
 .cloud-actions{display:flex;flex-wrap:wrap;gap:10px;margin:17px 0}.cloud-auth-card .btn{min-height:44px}
 .cloud-link{border:0;background:transparent;color:var(--accentT);text-decoration:underline;cursor:pointer;padding:8px 0}
 .cloud-note,.cloud-error{display:block;font-size:.82rem;margin:4px 0}.cloud-error{color:#d62828;font-weight:700}
+.cloud-auth-card .auth-intro{color:var(--muted);font-size:.93rem;margin:0 0 15px}
+.cloud-auth-card .auth-primary{width:100%;justify-content:center;margin-top:8px}
+.cloud-auth-card .auth-field-hint{display:block;font-size:.76rem;font-weight:500;color:var(--muted);margin-top:4px}
+.cloud-auth-card .auth-bottom{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);font-size:.9rem}
+.cloud-auth-card .auth-bottom .btn{margin-left:auto;min-height:40px}
+.cloud-auth-card .auth-forgot{display:block;margin-top:8px}
+.cloud-auth-card .auth-bottom span{color:var(--muted)}
+.cloud-auth-card .auth-back{margin-top:10px}
+.cloud-auth-card button:disabled{opacity:.6;cursor:wait}
+.cloud-auth-card .cloud-error:not(:empty),.cloud-auth-card .cloud-note:not(:empty){margin-top:13px}
 .cloud-bar{position:sticky;top:0;z-index:45;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0b2047;color:white;padding:8px 16px;flex-wrap:wrap}
 .cloud-bar .cloud-note{color:#fff}.cloud-bar .cloud-error{color:#facc15}
 .cloud-bar>span{min-width:0;overflow-wrap:anywhere}.cloud-bar>div{display:flex;gap:5px}.cloud-bar button{font-size:.78rem;padding:7px 10px}
@@ -528,15 +538,35 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted)}
 <main id="authPanel" class="cloud-auth" hidden aria-labelledby="authTitle">
   <div class="cloud-auth-card">
     <p class="cloud-brand">LBA <strong>FITNESS TRACKER</strong></p>
-    <h1 id="authTitle">Your training, your account</h1>
-    <p>Register or sign in to keep your workouts, health check-ins and training blocks private and synced.</p>
+    <h1 id="authTitle">Sign in</h1>
+    <p id="authIntro" class="auth-intro">Access your workouts and training history.</p>
     <form id="authForm">
-      <label>Email or username<input id="authEmail" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
-      <label>Username (optional, for new accounts)<input id="authUser" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20"></label>
-      <label>Password<input id="authPass" type="password" autocomplete="current-password" required></label>
-      <div class="cloud-actions"><button class="btn primary" type="submit" name="action" value="signin">Sign in</button>
-      <button class="btn" type="submit" name="action" value="signup">Create account</button></div>
-      <button class="cloud-link" type="button" id="forgotPassword">Forgot password?</button>
+      <label for="authEmail">Email or username
+        <input id="authEmail" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required placeholder="Email address or username">
+      </label>
+      <label for="authPass">Password
+        <input id="authPass" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="btn primary auth-primary" type="submit">Sign in</button>
+      <button class="cloud-link auth-forgot" type="button" id="forgotPassword">Forgot password?</button>
+      <div class="auth-bottom"><span>Need an account?</span><button class="btn" type="button" id="showCreateAccount">Create Account</button></div>
+    </form>
+    <form id="signupForm" hidden>
+      <label for="signupEmail">Email address
+        <input id="signupEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+      </label>
+      <label for="signupUsername">Username (optional)
+        <input id="signupUsername" type="text" maxlength="20" minlength="3" autocomplete="nickname" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9_.]{3,20}" title="3–20 letters, numbers, dots or underscores" placeholder="Choose a username">
+        <span class="auth-field-hint">3–20 letters, numbers, dots or underscores. You can add one later.</span>
+      </label>
+      <label for="signupPass">Password
+        <input id="signupPass" type="password" autocomplete="new-password" minlength="8" required>
+      </label>
+      <label for="signupConfirm">Confirm password
+        <input id="signupConfirm" type="password" autocomplete="new-password" minlength="8" required>
+      </label>
+      <button class="btn primary auth-primary" type="submit">Create account</button>
+      <button class="cloud-link auth-back" type="button" id="backToSignIn">Already have an account? Sign in</button>
     </form>
     <form id="passwordForm" hidden>
       <label>New password<input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></label>
@@ -2535,11 +2565,33 @@ return dashboardStatus;
     userId = who.id;
     return who;
   }
+  function setAuthView(view) {
+    const signup = view === 'signup';
+    $('authForm').hidden = signup;
+    $('signupForm').hidden = !signup;
+    $('passwordForm').hidden = true;
+    $('legacyPanel').hidden = true;
+    $('authTitle').textContent = signup ? 'Create account' : 'Sign in';
+    $('authIntro').textContent = signup
+      ? 'Create an account to save your workouts and sync across devices.'
+      : 'Access your workouts and training history.';
+    report('');
+    if (!authPanel.hidden) (signup ? $('signupEmail') : $('authEmail')).focus();
+  }
   function showLogin() {
     app.hidden = true; authPanel.hidden = false; $('cloudBar').hidden = true;
-    $('legacyPanel').hidden = true; $('passwordForm').hidden = true;
-    $('authForm').hidden = false;
+    setAuthView('login');
   }
+  $('showCreateAccount').addEventListener('click', () => {
+    const entered = $('authEmail').value.trim();
+    if (entered.includes('@')) $('signupEmail').value = entered;
+    setAuthView('signup');
+  });
+  $('backToSignIn').addEventListener('click', () => {
+    const entered = $('signupEmail').value.trim();
+    if (entered) $('authEmail').value = entered;
+    setAuthView('login');
+  });
   function busy(on) {
     Array.from(authPanel.querySelectorAll('button')).forEach(b => { b.disabled = !!on; });
   }
@@ -2591,7 +2643,7 @@ return dashboardStatus;
   function openAccount() {
     const p=preferences(), plan=dashboard?.getPlan();
     $('accountEmail').textContent='Signed in: '+(signedInUser?.email||'');
-    $('profileUsername').value=p.username||'';
+    $('profileUsername').value=p.username||signedInUser?.user_metadata?.username||'';
     $('profilePlanTitle').value=plan?.title||'LBA Fitness Tracker';
     $('accountPlanHelp').textContent='This title applies to '+(plan?.name||'the current plan')+'.';
     avatarDraft=p.avatar||null;$('profileImage').value='';
@@ -2629,17 +2681,25 @@ return dashboardStatus;
   });
   $('removeAvatar').addEventListener('click',()=>{avatarDraft=null;$('profileImage').value='';imageAvatar($('profileAvatar'),null,$('profileUsername').value);feedback('profileFeedback','Picture removed · Save my account to keep it.');});
   $('profileForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-  try {
-    const username=$('profileUsername').value.trim(),title=$('profilePlanTitle').value.trim();
-    if (!title || title.length>70) throw Error('Enter a plan title (up to 70 characters).');
-    if (username && !/^[A-Za-z0-9_.]{3,20}$/.test(username)) throw Error('Username must be 3–20 letters, numbers, dots or underscores.');
-    await request('/rest/v1/rpc/set_my_username',{method:'POST',body:JSON.stringify({p_username:username})},true);
-    dashboard.setPlanTitle(title);
-    savePreferences({username,avatar:avatarDraft});refreshAccountUI();
-    feedback('profileFeedback','Saved · you can sign in with '+(username?username+' or ':'')+'your email');
-  } catch(ex){feedback('profileFeedback',errorText(ex),true);}
-});
+    e.preventDefault();
+    const button=e.target.querySelector('button[type="submit"]');
+    button.disabled=true;
+    try {
+      const username=$('profileUsername').value.trim(),title=$('profilePlanTitle').value.trim();
+      if (!title || title.length>70) throw Error('Enter a plan title (up to 70 characters).');
+      if (username && !/^[A-Za-z0-9_.]{3,20}$/.test(username)) throw Error('Username must be 3–20 letters, numbers, dots or underscores.');
+      const previous=String(preferences().username||signedInUser?.user_metadata?.username||'').trim();
+      // Call the RPC even for an unchanged, non-empty username. Older app
+      // versions saved it only in preferences, so this registers it for login.
+      if (username || previous) {
+        await request('/rest/v1/rpc/set_my_username',{method:'POST',body:JSON.stringify({p_username:username})},true);
+      }
+      dashboard.setPlanTitle(title);
+      savePreferences({username,avatar:avatarDraft});refreshAccountUI();
+      feedback('profileFeedback','Account saved · syncing to cloud');
+    } catch(ex){feedback('profileFeedback',errorText(ex),true);}
+    finally{button.disabled=false;}
+  });
   $('accountPasswordForm').addEventListener('submit',async e=>{
     e.preventDefault();const a=$('accountNewPassword').value,b=$('accountConfirmPassword').value;
     if(a.length<8 || a!==b){feedback('accountPasswordFeedback','Use at least 8 characters and make sure the passwords match.',true);return;}
@@ -2793,8 +2853,7 @@ return dashboardStatus;
     }
     if (!rows.length && legacy.size && !$('legacyPanel').dataset.handled) {
       $('authForm').hidden = true;
-      $('legacyPanel').hidden = false;
-      $('authPanel').hidden = false;
+      $('legacyPanel').hidden = false; authPanel.hidden = false;
       report('Signed in as ' + who.email + '. Previous dashboard data was found in this browser.');
       $('legacyYes').onclick = async () => {
         busy(true);
@@ -2870,77 +2929,93 @@ return dashboardStatus;
   ['pointerdown','keydown','scroll','touchstart'].forEach(k=>document.addEventListener(k,resetInactivityTimer,{passive:true}));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkInactivity();});
   async function begin() {
-    showLogin(); $('authPanel').hidden = true;
+    showLogin(); authPanel.hidden = true;
     const callback = new URLSearchParams(location.hash.slice(1));
     if (callback.has('access_token') && callback.has('refresh_token')) {
       updateTokens({ access_token: callback.get('access_token'), refresh_token: callback.get('refresh_token'), expires_in: Number(callback.get('expires_in')) || 3600 });
       history.replaceState(null,'',location.pathname + location.search);
-      if (callback.get('type') === 'recovery') {
-        $('authPanel').hidden = false;
-        $('authForm').hidden = true; $('passwordForm').hidden = false;
+      if (callback.get('type') === 'recovery') { authPanel.hidden = false;
+        $('authForm').hidden = true; $('signupForm').hidden = true; $('passwordForm').hidden = false;
+        $('authTitle').textContent = 'Reset password'; $('authIntro').textContent = 'Choose a new password to continue.';
         report('Choose a new password for your account.'); return;
       }
     }
     if (!tokens) tokens = getTokens();
-    if (!tokens) { $('authPanel').hidden = false; return; }
+    if (!tokens) { authPanel.hidden = false; return; }
     const last=Number(window.localStorage.getItem(LAST_ACTIVITY_KEY));
-    if(last && Date.now()-last>=INACTIVITY_LIMIT){clearInactivity();keepTokens(null);$('authPanel').hidden = false;return;}
+    if(last && Date.now()-last>=INACTIVITY_LIMIT){clearInactivity();keepTokens(null);authPanel.hidden = false;return;}
     if(!last)window.localStorage.setItem(LAST_ACTIVITY_KEY,String(Date.now()));
     try { const who = await validUser(); await launch(who);checkInactivity(); }
     catch(e) {
       // Keep the session for network/database setup errors. Never display private data until verified.
       report(errorText(e),true);
-      $('authForm').hidden = false; $('authPanel').hidden = false;
+      $('authForm').hidden = false; authPanel.hidden = false;
     }
   }
-async function loginEmail(value) {
-  if (value.includes('@')) return value;
-  const email = await request('/rest/v1/rpc/email_for_login',{method:'POST',body:JSON.stringify({p_login:value})});
-  if (!email) throw Error('No account found with that username.');
-  return email;
-}
-$('authForm').addEventListener('submit', async e => {
-  e.preventDefault(); busy(true);
-  const action = e.submitter ? e.submitter.value : 'signin';
-  const login = $('authEmail').value.trim(), password = $('authPass').value, username = $('authUser').value.trim();
-  try {
-    if (!login || !password) throw Error('Enter your email or username, and your password.');
-    let result;
-    if (action === 'signup') {
-      if (!login.includes('@')) throw Error('Use your email address to create an account.');
+  async function loginEmail(value) {
+    const login = value.trim();
+    if (login.includes('@')) return login;
+    if (!/^[A-Za-z0-9_.]{3,20}$/.test(login)) throw Error('Enter a valid email address or username.');
+    const email = await request('/rest/v1/rpc/email_for_login',
+      {method:'POST',body:JSON.stringify({p_login:login})});
+    if (!email) throw Error('Incorrect username or password.');
+    return email;
+  }
+  $('authForm').addEventListener('submit', async e => {
+    e.preventDefault(); busy(true); report('');
+    try {
+      const login = $('authEmail').value.trim(), password = $('authPass').value;
+      if (!login || !password) throw Error('Enter your email or username and password.');
+      const email = await loginEmail(login);
+      const result = await request('/auth/v1/token?grant_type=password',
+        {method:'POST',body:JSON.stringify({email,password})});
+      updateTokens(result);
+      const who = await validUser(); await launch(who); resetInactivityTimer();
+    } catch(e) { report(errorText(e), true); }
+    finally { busy(false); }
+  });
+  $('signupForm').addEventListener('submit', async e => {
+    e.preventDefault(); busy(true); report('');
+    try {
+      const email = $('signupEmail').value.trim(), username = $('signupUsername').value.trim();
+      const password = $('signupPass').value;
+      if (!email.includes('@')) throw Error('Enter your email address.');
       if (password.length < 8) throw Error('Use at least 8 characters for your password.');
-      const body = {email:login, password};
+      if (password !== $('signupConfirm').value) throw Error('The passwords do not match.');
+      const body = {email,password};
       if (username) {
         if (!/^[A-Za-z0-9_.]{3,20}$/.test(username)) throw Error('Username must be 3–20 letters, numbers, dots or underscores.');
-        const free = await request('/rest/v1/rpc/username_available',{method:'POST',body:JSON.stringify({p_username:username})});
-        if (!free) throw Error('That username is already taken.');
+        const available = await request('/rest/v1/rpc/username_available',
+          {method:'POST',body:JSON.stringify({p_username:username})});
+        if (!available) throw Error('That username is already taken.');
         body.data = {username};
       }
-      result = await request('/auth/v1/signup',{method:'POST',body:JSON.stringify(body)});
-    } else {
+      const result = await request('/auth/v1/signup',
+        {method:'POST',body:JSON.stringify(body)});
+      $('signupPass').value=''; $('signupConfirm').value='';
+      if (!result || !result.access_token) {
+        // Email confirmation can be required by the Supabase project.
+        $('authEmail').value = email;
+        setAuthView('login');
+        report('Account requested. Check your email for a confirmation link, then sign in.');
+        return;
+      }
+      updateTokens(result);
+      const who = await validUser(); await launch(who); resetInactivityTimer();
+    } catch(e) { report(errorText(e), true); }
+    finally { busy(false); }
+  });
+  $('forgotPassword').addEventListener('click', async () => {
+    const login = $('authEmail').value.trim();
+    if (!login) { report('Enter your email or username first.', true); $('authEmail').focus(); return; }
+    busy(true); report('');
+    try {
       const email = await loginEmail(login);
-      result = await request('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});
-    }
-    if (!result || !result.access_token) {
-      report('Account requested. Check your email for a confirmation link, then sign in.');
-      return;
-    }
-    updateTokens(result);
-    const who = await validUser(); await launch(who); resetInactivityTimer();
-  } catch(e) { report(errorText(e), true); }
-  finally { busy(false); }
-});
-$('forgotPassword').addEventListener('click', async () => {
-  const login = $('authEmail').value.trim();
-  if (!login) { report('Enter your email or username first.', true); return; }
-  busy(true);
-  try {
-    const email = await loginEmail(login);
-    await request('/auth/v1/recover', {method:'POST',body:JSON.stringify({email})});
-    report('If this account exists, a password-reset link will be sent.');
-  } catch(e) { report(errorText(e), true); }
-  finally { busy(false); }
-});
+      await request('/auth/v1/recover', {method:'POST',body:JSON.stringify({email})});
+      report('If this account exists, a password-reset link will be sent.');
+    } catch(e) { report(errorText(e), true); }
+    finally { busy(false); }
+  });
   $('passwordForm').addEventListener('submit', async e => {
     e.preventDefault(); busy(true);
     try {
@@ -2968,7 +3043,7 @@ $('forgotPassword').addEventListener('click', async () => {
   // Retry queued edits on reconnect; localStorage holds unsent per-user deltas on reload.
   window.addEventListener('online', () => { if (cloud) cloud.sync().catch(() => {}); });
   // Async script execution begins only after successful user verification.
-  begin().catch(e => report(errorText(e),true));
+  begin().catch(e => { showLogin(); report(errorText(e),true); });
 })();
 </script>  
 </body>  
