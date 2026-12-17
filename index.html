@@ -5,7 +5,7 @@
 <meta charset="utf-8">  
 <meta name="viewport" content="width=device-width, initial-scale=1">  
 <meta name="color-scheme" content="light dark">  
-<title>LBA Plan · Back Rehab Dashboard</title>  
+<title>LBA Fitness Tracker</title>  
 <style>  
 :root{  
   --accent:#2563eb;--accentT:#1d4ed8;--amber:#facc15;--amberT:#a16207;--onAmber:#14161c;  
@@ -13,9 +13,12 @@
   --ok:#1d4ed8;--okbg:rgba(37,99,235,.1);--bad:#c62828;--badbg:rgba(198,40,40,.1);--over:#14161c;--overbg:#facc15;--tint:rgba(37,99,235,.1);  
   --radius:18px;  
 }  
-@media (prefers-color-scheme:dark){  
-  :root{--bg:#0b0e14;--card:#151922;--text:#f2f4f8;--muted:#9aa3b2;--border:rgba(255,255,255,.1);--soft:rgba(255,255,255,.05);--accentT:#60a5fa;--amberT:#facc15;--tint:rgba(96,165,250,.14);  
-  --ok:#60a5fa;--okbg:rgba(96,165,250,.14);--bad:#f87171;--badbg:rgba(248,113,113,.12);--over:#14161c;--overbg:#facc15;}  
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b0e14;--card:#151922;--text:#f2f4f8;--muted:#9aa3b2;--border:rgba(255,255,255,.1);--soft:rgba(255,255,255,.05);--accentT:#60a5fa;--amberT:#facc15;--tint:rgba(96,165,250,.14);  
+  --ok:#60a5fa;--okbg:rgba(96,165,250,.14);--bad:#f87171;--badbg:rgba(248,113,113,.12);--over:#14161c;--overbg:#facc15;}
+:root[data-theme="light"]{color-scheme:light}
+@media (prefers-color-scheme:dark){
+ :root:not([data-theme="light"]):not([data-theme="dark"]){--bg:#0b0e14;--card:#151922;--text:#f2f4f8;--muted:#9aa3b2;--border:rgba(255,255,255,.1);--soft:rgba(255,255,255,.05);--accentT:#60a5fa;--amberT:#facc15;--tint:rgba(96,165,250,.14);  
+  --ok:#60a5fa;--okbg:rgba(96,165,250,.14);--bad:#f87171;--badbg:rgba(248,113,113,.12);--over:#14161c;--overbg:#facc15;}
 }  
 *{box-sizing:border-box}  
 [hidden]{display:none!important}  
@@ -494,6 +497,31 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted)}
 .cloud-bar .cloud-note{color:#fff}.cloud-bar .cloud-error{color:#facc15}
 .cloud-bar>span{min-width:0;overflow-wrap:anywhere}.cloud-bar>div{display:flex;gap:5px}.cloud-bar button{font-size:.78rem;padding:7px 10px}
 [hidden]{display:none!important}
+/* Account and appearance settings */
+.account-anchor{position:relative}
+.cloud-bar .account-trigger{display:flex;align-items:center;gap:8px;border-color:#ffffff55;color:white}
+.avatar{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex-shrink:0;border-radius:50%;background:#facc15;color:#14213c;font-size:.85rem;font-weight:900;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.account-menu{position:absolute;right:0;top:calc(100% + 8px);width:min(270px,calc(100vw - 24px));background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:8px;box-shadow:0 15px 35px #0004;z-index:100}
+.account-menu button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;padding:12px;border-radius:10px;cursor:pointer;font-weight:700}
+.account-menu button:hover,.account-menu button:focus-visible{background:var(--soft)}
+.account-menu .menuname{padding:8px 12px;font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+.settings-dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--border);border-radius:18px;padding:22px;background:var(--card);color:var(--text)}
+.settings-dialog::backdrop{background:rgba(2,8,26,.66)}
+.settings-dialog h2{margin:0;font-size:1.4rem}
+.settings-dialog .settings-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.settings-dialog label.field{display:block;margin:12px 0;font-weight:800;font-size:.9rem}
+.settings-dialog .field input{display:block;margin-top:6px;width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text)}
+.settings-dialog .hint{font-size:.82rem;color:var(--muted)}
+.settings-dialog .settings-feedback{min-height:1.35em;font-size:.85rem;font-weight:700;color:var(--accentT);margin-top:12px}
+.settings-dialog .settings-feedback.error{color:var(--bad)}
+.settings-dialog fieldset{border:1px solid var(--border);border-radius:12px;margin:16px 0;padding:10px 14px}
+.settings-dialog .theme-choice{display:block;padding:9px 0;cursor:pointer}
+.settings-dialog .profile-row{display:flex;align-items:center;gap:14px;margin:12px 0}
+.settings-dialog .profile-row .avatar{width:72px;height:72px;font-size:1.8rem}
+.settings-dialog hr{border:0;border-top:1px solid var(--border);margin:22px 0}
+#heroPlanTitle{overflow-wrap:anywhere;font-size:clamp(2.5rem,8vw,5.4rem);line-height:1}
+@media(max-width:640px){.cloud-bar{align-items:flex-start}.cloud-bar>span{flex:1}.cloud-bar .account-trigger{padding:5px 8px}.settings-dialog{padding:15px}}
 </style>
 </head>  
 <body>  
@@ -524,12 +552,28 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted)}
 </main>
 <div id="cloudBar" class="cloud-bar" hidden><span><b id="cloudUser"></b><span id="cloudStatus" class="cloud-note">Connecting…</span></span><div>
  <button class="btn" type="button" id="refreshCloud" title="Retrieve changes from another device">↻ Refresh</button>
- <button class="btn" type="button" id="signOut">Sign out</button></div></div>
+ <div class="account-anchor" id="accountAnchor"><button class="btn account-trigger" type="button" id="accountTrigger" aria-haspopup="true" aria-expanded="false" aria-controls="accountMenu"><span class="avatar" id="menuAvatar" aria-hidden="true">U</span><span id="accountLabel">Menu</span> ▾</button>
+ <div class="account-menu" id="accountMenu" hidden><div class="menuname" id="menuUser"></div><button type="button" id="openAccount">My account</button><button type="button" id="openAppearance">Appearance</button><button type="button" id="signOut">Sign out</button></div></div></div></div>
+<dialog id="accountDialog" class="settings-dialog" aria-labelledby="accountDialogTitle">
+ <div class="settings-head"><h2 id="accountDialogTitle">My account</h2><button type="button" class="iconbtn" data-dismiss="accountDialog" aria-label="Close My account">×</button></div>
+ <p class="hint" id="accountEmail"></p>
+ <form id="profileForm">
+ <div class="profile-row"><span class="avatar" id="profileAvatar">U</span><div><label class="field" for="profileImage">Profile picture</label><input type="file" id="profileImage" accept="image/png,image/jpeg,image/webp,image/gif"><p class="hint">JPEG, PNG, WebP or GIF; automatically resized for cloud sync.</p><button type="button" class="btn" id="removeAvatar">Remove picture</button></div></div>
+ <label class="field">Username <input type="text" id="profileUsername" maxlength="40" autocomplete="nickname" placeholder="Choose a username"></label>
+ <label class="field">Plan title <input type="text" id="profilePlanTitle" maxlength="70" required placeholder="e.g. Marathon training"></label>
+ <p class="hint" id="accountPlanHelp">This title applies to the plan currently selected on your dashboard.</p>
+ <button class="btn primary" type="submit">Save my account</button><div class="settings-feedback" id="profileFeedback" role="status" aria-live="polite"></div>
+ </form>
+ <hr><h3>Change password</h3>
+ <form id="accountPasswordForm"><label class="field">New password <input type="password" id="accountNewPassword" minlength="8" autocomplete="new-password" required></label><label class="field">Confirm new password <input type="password" id="accountConfirmPassword" minlength="8" autocomplete="new-password" required></label><button type="submit" class="btn">Change password</button><div class="settings-feedback" id="accountPasswordFeedback" role="status" aria-live="polite"></div></form>
+</dialog>
+<dialog id="appearanceDialog" class="settings-dialog" aria-labelledby="appearanceTitle"><div class="settings-head"><h2 id="appearanceTitle">Appearance</h2><button type="button" class="iconbtn" data-dismiss="appearanceDialog" aria-label="Close Appearance">×</button></div><p class="hint">Choose how this account displays the app.</p><fieldset><legend>Colour theme</legend><label class="theme-choice"><input type="radio" name="theme" value="system" checked> Match device settings</label><label class="theme-choice"><input type="radio" name="theme" value="light"> Light mode</label><label class="theme-choice"><input type="radio" name="theme" value="dark"> Dark mode</label></fieldset><div class="settings-feedback" id="appearanceFeedback" role="status" aria-live="polite"></div></dialog>
+<dialog id="welcomeDialog" class="settings-dialog" aria-labelledby="welcomeTitle"><h2 id="welcomeTitle">Name your training plan</h2><p>Give your plan a name, such as Marathon training, Strength programme, or LBA Fitness Tracker. You can change it later under My account.</p><form id="welcomeForm"><label class="field">Plan title <input id="welcomePlanTitle" required maxlength="70" value="LBA Fitness Tracker" autofocus></label><button type="submit" class="btn primary">Save plan name &amp; continue</button><div class="settings-feedback" id="welcomeFeedback" role="status" aria-live="polite"></div></form></dialog>
 <div class="wrap" id="lba" hidden>  
   <!-- 1. HERO -->  
   <header class="hero">  
-    <div class="eyebrow">Back Rehab · Goal Pain Free</div>  
-    <h1>LBA <span>Plan</span></h1>  
+    <div class="eyebrow" id="heroEyebrow">Your training plan</div>  
+    <h1 id="heroPlanTitle">LBA Fitness Tracker</h1>  
     <p class="sub" id="heroSub"></p>  
     <div class="stats">  
       <div class="stat" data-tip="Sessions done = min(planned KB days, KB days done) + min(planned mobility days, mobility days done), summed across the block."><div class="label">Done</div><div class="v num" id="stDone">—</div></div>  
@@ -707,7 +751,7 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted)}
   </details>  
   </div>  
   <footer>  
-    Plan: your LBA + kettlebell plan. Workouts, health check-ins, and imported Strava data are saved in your private Supabase account. An account is required.  
+    Your training dashboard. Workouts, health check-ins, and imported Strava data are saved in your private Supabase account. An account is required.  
     Strength = Weight Training / Workout / Crossfit / HIIT of 10 min or more; Mobility = Pilates / Yoga, or any of those types whose name mentions mobility, stretch, flow, LBA, back, Pilates or yoga.  
   </footer>  
   <div class="tip" id="tip" role="tooltip"></div>  
@@ -784,7 +828,8 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted)}
     <form id="nbForm" novalidate>  
       <header class="dlgh"><div style="min-width:0"><div class="label">Create</div><h3 id="nbTitle">New block</h3></div><button type="button" class="iconbtn" data-close aria-label="Close">×</button></header>  
       <div class="g2">  
-        <label class="f"><span>Block name</span><input id="nbName" maxlength="40"></label>  
+        <label class="f"><span>Block name</span><input id="nbName" maxlength="40"></label>
+        <label class="f"><span>Plan title (shown at the top)</span><input id="nbPlanTitle" maxlength="70" placeholder="e.g. Marathon training" required></label>  
         <label class="f"><span>Start date (snaps to Monday)</span><input type="date" id="nbStart"></label>  
       </div>  
       <fieldset class="fs"><legend>Length</legend>  
@@ -1142,6 +1187,8 @@ function renderHero(){
   var d=$('stDone');  
   if(M.has){d.textContent=M.done;d.classList.remove('na');}  
   else{d.textContent='No data loaded';d.classList.add('na');}  
+  var planTitle=String(M.block.title||'LBA Fitness Tracker'); $('heroPlanTitle').textContent=planTitle;document.title=planTitle+' · Training Dashboard';
+  $('heroEyebrow').textContent='Your training plan';
   $('heroSub').textContent=M.block.name+' · '+(M.open?'ongoing block from '+fmtY(M.start):M.weeks.length+'-week block · '+fmt(M.start)+' – '+fmtY(M.endI))+' · '+M.pc.s+' KB days + '+M.pc.m+' mobility days a week';  
 }  
 function renderDataBar(){  
@@ -1651,7 +1698,7 @@ function nbAdd(s){NB.sess[s.id]=s;NB.order.push(s.id);}
 function openNew(){  
   NB={};  
   var sd=blockAt(today)?addDays(mondayOf(today),7):mondayOf(today);  
-  $('nbName').value='Block '+(BLOCKS.length+1);$('nbStart').value=dkey(sd);$('nbWeeks').value=25;$('nbEndDate').value=dkey(addDays(sd,25*7-1));  
+  $('nbName').value='Block '+(BLOCKS.length+1);$('nbPlanTitle').value=(M.block.title||'LBA Fitness Tracker');$('nbStart').value=dkey(sd);$('nbWeeks').value=25;$('nbEndDate').value=dkey(addDays(sd,25*7-1));  
   nbD.querySelector('input[name=nbLen][value=weeks]').checked=true;  
   var f='';BLOCKS.slice().reverse().forEach(function(b){f+='<option value="'+esc(b.id)+'">Copy sessions &amp; weekly plan from “'+esc(b.name)+'”</option>';});  
   $('nbFrom').innerHTML=f+'<option value="">Start blank</option>';$('nbFrom').value=M.block.id;nbFromBlock(M.block);  
@@ -1724,9 +1771,10 @@ $('nbNewAdd').addEventListener('click',function(){
 });  
 $('nbForm').addEventListener('submit',function(ev){  
   ev.preventDefault();  
-  var name=$('nbName').value.trim(),r=nbRange(),err='',used={},ids=[];  
+  var name=$('nbName').value.trim(),title=$('nbPlanTitle').value.trim(),r=nbRange(),err='',used={},ids=[];  
   NB.plan.forEach(function(p){if(p.str)used[p.str]=1;if(p.mob)used[p.mob]=1;});ids=Object.keys(used);  
-  if(!name)err='Give the block a name.';  
+  if(!name)err='Give the block a name.';
+  else if(!title)err='Give the plan a title.';
   else if(r.err)err=r.err;  
   else if(!ids.length)err='Put at least one session in the weekly plan.';  
   else ids.forEach(function(id){var s=NB.sess[id];if(err)return;if(!String(s.name).trim())err='Every session needs a name.';else if(!s.ex.length)err='“'+s.name+'” has no exercises — add some with its Exercises button, or take it out of the weekly plan.';});  
@@ -1734,7 +1782,7 @@ $('nbForm').addEventListener('submit',function(ev){
   if(r.trim.length&&!NB.okTrim){confirmBox('End the current block early?','“'+r.trim.map(function(o){return o.name;}).join('”, “')+'” will end on '+fmtY(addDays(r.s,-1))+'. Its planned workouts after that are removed (logged workouts are kept).','Create block',function(){NB.okTrim=true;$('nbForm').requestSubmit?$('nbForm').requestSubmit():$('nbForm').dispatchEvent(new Event('submit',{cancelable:true}));});return;}  
   r.trim.forEach(function(o){o.end=dkey(addDays(r.s,-1));});  
   ids.forEach(function(id){var s=NB.sess[id];s.name=String(s.name).trim();s.orig=snap(s);SESS[id]=s;});  
-  var nb={id:uid('b'),name:name,start:dkey(r.s),end:r.e?dkey(r.e):null,plan:NB.plan.map(function(p){return {str:p.str,mob:p.mob};})};  
+  var nb={id:uid('b'),name:name,title:title,start:dkey(r.s),end:r.e?dkey(r.e):null,plan:NB.plan.map(function(p){return {str:p.str,mob:p.mob};})};  
   BLOCKS.push(nb);sortBlocks();saveSess();state.blockId=nb.id;closeD(nbD);renderAll(true);  
 });  
 /* ---------- DAILY CHECK-INS ---------- */  
@@ -2086,7 +2134,7 @@ var wd=$('woDlg'),RUN=null,WO={screen:null,pick:null,ask:null,tick:null,dirty:fa
 function isTime(x){return x.unit==='sec'||x.unit==='min';}  
 var LS_SET='lbaPlan.settings.v1',SET={restStr:90,restMob:0};  
 try{var _s=JSON.parse(localStorage.getItem(LS_SET)||'null');if(_s){if(_s.restStr>=0&&_s.restStr<=600)SET.restStr=_s.restStr;if(_s.restMob>=0&&_s.restMob<=600)SET.restMob=_s.restMob;}}catch(e){}  
-function saveSet(){try{localStorage.setItem(LS_SET,JSON.stringify(SET));}catch(e){}}  
+function saveSet(){try{var v=JSON.parse(localStorage.getItem(LS_SET)||'{}');localStorage.setItem(LS_SET,JSON.stringify(Object.assign({},v,SET)));}catch(e){}}  
 function nSteps(x){return nSets(x)*(isEach(x)?2:1);}  
 function stepLbl(x,si){if(isEach(x)){return 'Set '+(Math.floor(si/2)+1)+' of '+nSets(x)+' · '+(si%2?'Right':'Left')+' side';}return nSets(x)>1?'Set '+(si+1)+' of '+nSets(x):'';}  
 function restLeft(){var r=RUN&&RUN.rest;return r?r.left-(r.since?now()-r.since:0):0;}  
@@ -2421,6 +2469,9 @@ wd.addEventListener('cancel',function(e){e.preventDefault();if(WO.ask){WO.ask=nu
 loadData();renderAll(true);  
 (function(){var t='plan';try{t=localStorage.getItem(LS_TAB)||'plan';}catch(e){}setTab(t);})();  
 dashboardStatus.isBusy=function(){return !!RUN;};
+dashboardStatus.getPlan=function(){var b=M&&M.block;return b?{id:b.id,name:b.name,title:b.title||'LBA Fitness Tracker'}:null;};
+dashboardStatus.setPlanTitle=function(title){var b=M&&M.block;if(!b)return;title=String(title||'').trim();if(!title||title.length>70)throw Error('Enter a plan title (up to 70 characters).');b.title=title;saveSess();renderAll(false);};
+
 })();  
 
 return dashboardStatus;
@@ -2495,6 +2546,111 @@ return dashboardStatus;
     const s = (e && e.message) || String(e);
     return /invalid login credentials/i.test(s) ? 'Incorrect email or password (or email not yet confirmed).' : s;
   }
+  // Account settings share the existing per-user, RLS-protected settings record.
+  // Images are resized client-side to prevent huge JSON payloads.
+  const SETTINGS_KEY = 'lbaPlan.settings.v1';
+  let dashboard = null, signedInUser = null, avatarDraft = null;
+  function preferences() {
+    try { return JSON.parse((cloud && cloud.store.getItem(SETTINGS_KEY)) || '{}') || {}; }
+    catch { return {}; }
+  }
+  function savePreferences(patch) {
+    const updated = Object.assign({},preferences(),patch);
+    cloud.store.setItem(SETTINGS_KEY,JSON.stringify(updated));
+    return updated;
+  }
+  function applyTheme(value) {
+    const choice = ['system','light','dark'].includes(value) ? value : 'system';
+    if (choice === 'system') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme',choice);
+    const input = document.querySelector('input[name="theme"][value="' + choice + '"]');
+    if (input) input.checked = true;
+  }
+  function imageAvatar(element, image, username) {
+    element.replaceChildren();
+    if (typeof image === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(image)) {
+      const img = document.createElement('img'); img.src = image; img.alt = ''; element.append(img);
+    } else element.textContent = (username || signedInUser?.email || 'U').trim().slice(0,1).toUpperCase();
+  }
+  function refreshAccountUI() {
+    const p=preferences(),username=String(p.username||'').trim();
+    $('accountLabel').textContent=username||'My account';
+    $('menuUser').textContent=username ? username+' · '+(signedInUser?.email||'') : (signedInUser?.email||'');
+    imageAvatar($('menuAvatar'),p.avatar,username);
+    applyTheme(p.theme);
+  }
+  const menu=$('accountMenu'), trigger=$('accountTrigger');
+  function menuOpen(open) {menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open));}
+  trigger.addEventListener('click',()=>menuOpen(menu.hidden));
+  document.addEventListener('click',e=>{if (!$('accountAnchor').contains(e.target)) menuOpen(false);});
+  document.addEventListener('keydown',e=>{if (e.key==='Escape' && !menu.hidden) {menuOpen(false);trigger.focus();}});
+  function modal(id){menuOpen(false);document.getElementById(id).showModal();}
+  document.querySelectorAll('[data-dismiss]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.dismiss).close()));
+  function feedback(id, text, error=false){const e=$(id);e.textContent=text;e.classList.toggle('error',error);}
+  function openAccount() {
+    const p=preferences(), plan=dashboard?.getPlan();
+    $('accountEmail').textContent='Signed in: '+(signedInUser?.email||'');
+    $('profileUsername').value=p.username||'';
+    $('profilePlanTitle').value=plan?.title||'LBA Fitness Tracker';
+    $('accountPlanHelp').textContent='This title applies to '+(plan?.name||'the current plan')+'.';
+    avatarDraft=p.avatar||null;$('profileImage').value='';
+    imageAvatar($('profileAvatar'),avatarDraft,p.username);
+    $('accountNewPassword').value='';$('accountConfirmPassword').value='';
+    feedback('profileFeedback','');feedback('accountPasswordFeedback','');
+    modal('accountDialog');
+  }
+  $('openAccount').addEventListener('click',openAccount);
+  $('openAppearance').addEventListener('click',()=>{refreshAccountUI();feedback('appearanceFeedback','');modal('appearanceDialog');});
+  document.querySelectorAll('input[name="theme"]').forEach(r=>r.addEventListener('change',async ()=>{
+    const previous=preferences().theme||'system';
+    try {savePreferences({theme:r.value});applyTheme(r.value);feedback('appearanceFeedback','Saved · syncing to cloud');}
+    catch(e){applyTheme(previous);feedback('appearanceFeedback',errorText(e),true);}
+  }));
+  async function compressImage(file) {
+    if(!file || !['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)) throw Error('Choose a PNG, JPEG, WebP or GIF image.');
+    if(file.size>8*1024*1024) throw Error('Choose an image smaller than 8 MB.');
+    const url=URL.createObjectURL(file);
+    try {
+      const img=new Image();img.src=url;await img.decode();
+      const scale=Math.min(1,256/Math.max(img.naturalWidth,img.naturalHeight));
+      const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      const ctx=canvas.getContext('2d');if(!ctx)throw Error('Cannot process this picture.');
+      ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const data=canvas.toDataURL('image/jpeg',0.75);
+      if(data.length>130000)throw Error('Picture is too large after resizing. Try another image.');
+      return data;
+    } finally {URL.revokeObjectURL(url);}
+  }
+  $('profileImage').addEventListener('change',async e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    try {avatarDraft=await compressImage(file);imageAvatar($('profileAvatar'),avatarDraft,$('profileUsername').value);feedback('profileFeedback','Picture ready · Save my account to keep it.');}
+    catch(ex){e.target.value='';feedback('profileFeedback',errorText(ex),true);}
+  });
+  $('removeAvatar').addEventListener('click',()=>{avatarDraft=null;$('profileImage').value='';imageAvatar($('profileAvatar'),null,$('profileUsername').value);feedback('profileFeedback','Picture removed · Save my account to keep it.');});
+  $('profileForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    try {
+      const username=$('profileUsername').value.trim(),title=$('profilePlanTitle').value.trim();
+      if (!title || title.length>70) throw Error('Enter a plan title (up to 70 characters).');
+      if (username.length>40) throw Error('Username is too long.');
+      dashboard.setPlanTitle(title);
+      savePreferences({username,avatar:avatarDraft});refreshAccountUI();
+      feedback('profileFeedback','Saved · syncing to cloud');
+    } catch(ex){feedback('profileFeedback',errorText(ex),true);}
+  });
+  $('accountPasswordForm').addEventListener('submit',async e=>{
+    e.preventDefault();const a=$('accountNewPassword').value,b=$('accountConfirmPassword').value;
+    if(a.length<8 || a!==b){feedback('accountPasswordFeedback','Use at least 8 characters and make sure the passwords match.',true);return;}
+    const button=e.target.querySelector('button[type="submit"]');button.disabled=true;
+    try {await request('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:a})},true);e.target.reset();feedback('accountPasswordFeedback','Password updated.');}
+    catch(ex){feedback('accountPasswordFeedback',errorText(ex),true);}
+    finally{button.disabled=false;}
+  });
+  $('welcomeForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    try {const name=$('welcomePlanTitle').value.trim();dashboard.setPlanTitle(name);await cloud.sync();$('welcomeDialog').close();}
+    catch(ex){feedback('welcomeFeedback',errorText(ex),true);}
+  });
   function pendingKey() { return 'lbaPending.v1.' + userId; }
   // Map individual records to the original dashboard's localStorage-shaped keys.
   function split(key, raw) {
@@ -2645,7 +2801,7 @@ return dashboardStatus;
         } catch(e) { report('Could not import: ' + errorText(e),true); }
         finally { busy(false); }
       };
-      $('legacyNo').onclick = async () => { $('legacyPanel').dataset.handled = '1'; await openApp(who); };
+      $('legacyNo').onclick = async () => { $('legacyPanel').dataset.handled = '1'; await openApp(who); modal('welcomeDialog'); };
       return;
     }
     await openApp(who);
@@ -2658,7 +2814,11 @@ return dashboardStatus;
     app.hidden = false;
     status(cloud.hasPending() ? 'Pending changes · syncing…' : '✓ Connected to cloud');
     // No eval and no external JS dependencies: dashboard is a function declared inline.
-    const dashboard = startDashboard(cloud.store, cloud);
+    signedInUser=who;
+    const isNewAccount = cloud.isRemoteEmpty && !$('legacyPanel').dataset.handled;
+    dashboard = startDashboard(cloud.store, cloud);
+    refreshAccountUI();
+    if (isNewAccount) modal('welcomeDialog');
     await cloud.sync().catch(() => {});
     // Synchronise between signed-in devices, without interrupting a workout or an open form.
     // Compare record payloads rather than timestamps (which also change on our own writes).
@@ -2681,64 +2841,31 @@ return dashboardStatus;
     },45000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && cloud.hasPending()) cloud.sync().catch(() => {}); });
   }
-  // Automatically sign out after 2 hours of inactivity
-const INACTIVITY_LIMIT = 2 * 60 * 60 * 1000;
-const LAST_ACTIVITY_KEY = 'lbaLastActivity.v1';
-
-let inactivityTimer;
-
-function stopInactivityTimer() {
-  clearTimeout(inactivityTimer);
-}
-
-function resetInactivityTimer() {
-  if (!localStorage.getItem('lbaAuth.v1')) return;
-
-  const now = Date.now();
-  localStorage.setItem(LAST_ACTIVITY_KEY, String(now));
-
-  stopInactivityTimer();
-  inactivityTimer = setTimeout(checkInactivity, INACTIVITY_LIMIT);
-}
-
-function checkInactivity() {
-  const lastActivity = Number(
-    localStorage.getItem(LAST_ACTIVITY_KEY)
-  );
-
-  if (
-    lastActivity &&
-    Date.now() - lastActivity >= INACTIVITY_LIMIT
-  ) {
-    stopInactivityTimer();
-    localStorage.removeItem(LAST_ACTIVITY_KEY);
-
- keepTokens(null);
-location.reload();
-return;
+  // Two hours of real inactivity; check persistent timestamp before restoring a session.
+  const INACTIVITY_LIMIT = 2 * 60 * 60 * 1000;
+  const LAST_ACTIVITY_KEY = 'lbaLastActivity.v1';
+  let inactivityTimer = null, activityThrottle = 0;
+  function clearInactivity(){ clearTimeout(inactivityTimer); inactivityTimer=null;window.localStorage.removeItem(LAST_ACTIVITY_KEY); }
+  function expireInactivity() { clearInactivity();keepTokens(null);location.reload(); }
+  function checkInactivity() {
+    if (!getTokens()) return;
+    const last=Number(window.localStorage.getItem(LAST_ACTIVITY_KEY));
+    if (!last) {window.localStorage.setItem(LAST_ACTIVITY_KEY,String(Date.now()));}
+    else if(Date.now()-last>=INACTIVITY_LIMIT) {expireInactivity();return;}
+    clearTimeout(inactivityTimer);
+    inactivityTimer=setTimeout(checkInactivity,Math.max(1000,INACTIVITY_LIMIT-(Date.now()-Number(window.localStorage.getItem(LAST_ACTIVITY_KEY)))));
   }
-
-  const remaining = INACTIVITY_LIMIT -
-    (Date.now() - lastActivity);
-
-  stopInactivityTimer();
-  inactivityTimer = setTimeout(
-    checkInactivity,
-    Math.max(1000, remaining)
-  );
-}
-
-// Track genuine user activity
-['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(event => {
-  document.addEventListener(event, resetInactivityTimer, {
-    passive: true
-  });
-});
-
-// Detect inactivity after reopening the tab
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) checkInactivity();
-});
+  function resetInactivityTimer() {
+    if (!getTokens() || !launchComplete) return;
+    if (Date.now()-activityThrottle<1000) return;
+    activityThrottle=Date.now();
+    // A dormant tab must never renew an already expired session.
+    const last=Number(window.localStorage.getItem(LAST_ACTIVITY_KEY));
+    if(last && Date.now()-last>=INACTIVITY_LIMIT){expireInactivity();return;}
+    window.localStorage.setItem(LAST_ACTIVITY_KEY,String(Date.now()));checkInactivity();
+  }
+  ['pointerdown','keydown','scroll','touchstart'].forEach(k=>document.addEventListener(k,resetInactivityTimer,{passive:true}));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkInactivity();});
   async function begin() {
     showLogin();
     const callback = new URLSearchParams(location.hash.slice(1));
@@ -2751,31 +2878,11 @@ document.addEventListener('visibilitychange', () => {
       }
     }
     if (!tokens) tokens = getTokens();
-if (!tokens) return;
-
-// Check inactivity before restoring the session
-const lastActivity = Number(
-  localStorage.getItem(LAST_ACTIVITY_KEY)
-);
-
-if (
-  !lastActivity ||
-  Date.now() - lastActivity >= INACTIVITY_LIMIT
-) {
-  stopInactivityTimer();
-  localStorage.removeItem(LAST_ACTIVITY_KEY);
-  keepTokens(null);
-  return;
-}
-
-// Restore the session
-try {
-  const who = await validUser();
-  await launch(who);
-
-  // Continue the existing inactivity countdown
-  checkInactivity();
-}
+    if (!tokens) return;
+    const last=Number(window.localStorage.getItem(LAST_ACTIVITY_KEY));
+    if(last && Date.now()-last>=INACTIVITY_LIMIT){clearInactivity();keepTokens(null);return;}
+    if(!last)window.localStorage.setItem(LAST_ACTIVITY_KEY,String(Date.now()));
+    try { const who = await validUser(); await launch(who);checkInactivity(); }
     catch(e) {
       // Keep the session for network/database setup errors. Never display private data until verified.
       report(errorText(e),true);
@@ -2796,9 +2903,7 @@ try {
         return;
       }
       updateTokens(result);
-      const who = await validUser();
-await launch(who);
-resetInactivityTimer();
+      const who = await validUser(); await launch(who);resetInactivityTimer();
     } catch(e) { report(errorText(e), true); }
     finally { busy(false); }
   });
@@ -2818,9 +2923,7 @@ resetInactivityTimer();
       if ($('newPassword').value.length < 8) throw Error('Choose at least 8 characters.');
       await request('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:$('newPassword').value})},true);
       $('passwordForm').hidden = true;
-      const who = await validUser();
-await launch(who);
-resetInactivityTimer();
+      const who = await validUser(); await launch(who);resetInactivityTimer();
     } catch(e) { report(errorText(e), true); }
     finally { busy(false); }
   });
@@ -2830,7 +2933,7 @@ resetInactivityTimer();
     }
     $('signOut').disabled = true;
     try { await request('/auth/v1/logout',{method:'POST'},true); } catch(e) { /* local logout still applies */ }
-    keepTokens(null); location.reload();
+    clearInactivity(); keepTokens(null); location.reload();
   });
   $('refreshCloud').addEventListener('click', async () => {
     try {
