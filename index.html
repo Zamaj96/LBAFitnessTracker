@@ -2682,7 +2682,7 @@ return dashboardStatus;
     document.addEventListener('visibilitychange', () => { if (!document.hidden && cloud.hasPending()) cloud.sync().catch(() => {}); });
   }
   // Automatically sign out after 2 hours of inactivity
-const INACTIVITY_LIMIT = 2 * 60 * 1000;
+const INACTIVITY_LIMIT = 2 * 60 * 60 * 1000;
 const LAST_ACTIVITY_KEY = 'lbaLastActivity.v1';
 
 let inactivityTimer;
