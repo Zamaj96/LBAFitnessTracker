@@ -2809,7 +2809,7 @@ return dashboardStatus;
         while (pending.size) {
           if (Date.now() > tokens.expires_at - 60000) await refresh();
           const [id,row] = pending.entries().next().value;
-          if (row) await request('/rest/v1/lba_records?on_conflict=user_id,category,record_key', {
+          if (row && row.payload !== null && row.payload !== undefined) await request('/rest/v1/lba_records?on_conflict=user_id,category,record_key', {
             method:'POST', headers: {Prefer:'resolution=merge-duplicates,return=minimal'},
             body: JSON.stringify({user_id:userId, category:row.category, record_key:row.record_key, payload:row.payload})
           },true);
