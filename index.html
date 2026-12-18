@@ -532,6 +532,16 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted)}
 .settings-dialog hr{border:0;border-top:1px solid var(--border);margin:22px 0}
 #heroPlanTitle{overflow-wrap:anywhere;font-size:clamp(2.5rem,8vw,5.4rem);line-height:1}
 @media(max-width:640px){.cloud-bar{align-items:flex-start}.cloud-bar>span{flex:1}.cloud-bar .account-trigger{padding:5px 8px}.settings-dialog{padding:15px}}
+/* Optional plans and independent workout journal */
+.choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0}
+.choice-card{min-height:112px;text-align:left;display:flex;flex-direction:column;gap:8px;align-items:flex-start;white-space:normal}
+.choice-card strong{font-size:1.04rem}.choice-card small{font-weight:400;color:var(--muted);line-height:1.4}
+.blank-banner{margin-top:14px;border:1px dashed var(--accent);background:var(--tint)}
+.blank-banner p{margin:0 0 12px}.standalone-actions{display:flex;gap:8px;flex-wrap:wrap}
+.quick-ex{background:var(--soft);border:1px solid var(--border);padding:12px;border-radius:12px;margin:12px 0}
+.quick-ex .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.quick-ex .f{margin-top:6px}.quick-ex .btn{margin-top:8px}
+@media(max-width:570px){.choice-grid{grid-template-columns:1fr}}
 </style>
 </head>  
 <body>  
@@ -591,7 +601,7 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted)}
  <form id="profileForm">
  <div class="profile-row"><span class="avatar" id="profileAvatar">U</span><div><label class="field" for="profileImage">Profile picture</label><input type="file" id="profileImage" accept="image/png,image/jpeg,image/webp,image/gif"><p class="hint">JPEG, PNG, WebP or GIF; automatically resized for cloud sync.</p><button type="button" class="btn" id="removeAvatar">Remove picture</button></div></div>
  <label class="field">Username <input type="text" id="profileUsername" maxlength="40" autocomplete="nickname" placeholder="Choose a username"></label>
- <label class="field">Plan title <input type="text" id="profilePlanTitle" maxlength="70" required placeholder="e.g. Marathon training"></label>
+ <label class="field" id="profilePlanField">Plan title <input type="text" id="profilePlanTitle" maxlength="70" placeholder="e.g. Marathon training"></label>
  <p class="hint" id="accountPlanHelp">This title applies to the plan currently selected on your dashboard.</p>
  <button class="btn primary" type="submit">Save my account</button><div class="settings-feedback" id="profileFeedback" role="status" aria-live="polite"></div>
  </form>
@@ -599,12 +609,20 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted)}
  <form id="accountPasswordForm"><label class="field">New password <input type="password" id="accountNewPassword" minlength="8" autocomplete="new-password" required></label><label class="field">Confirm new password <input type="password" id="accountConfirmPassword" minlength="8" autocomplete="new-password" required></label><button type="submit" class="btn">Change password</button><div class="settings-feedback" id="accountPasswordFeedback" role="status" aria-live="polite"></div></form>
 </dialog>
 <dialog id="appearanceDialog" class="settings-dialog" aria-labelledby="appearanceTitle"><div class="settings-head"><h2 id="appearanceTitle">Appearance</h2><button type="button" class="iconbtn" data-dismiss="appearanceDialog" aria-label="Close Appearance">×</button></div><p class="hint">Choose how this account displays the app.</p><fieldset><legend>Colour theme</legend><label class="theme-choice"><input type="radio" name="theme" value="system" checked> Match device settings</label><label class="theme-choice"><input type="radio" name="theme" value="light"> Light mode</label><label class="theme-choice"><input type="radio" name="theme" value="dark"> Dark mode</label></fieldset><div class="settings-feedback" id="appearanceFeedback" role="status" aria-live="polite"></div></dialog>
-<dialog id="welcomeDialog" class="settings-dialog" aria-labelledby="welcomeTitle"><h2 id="welcomeTitle">Name your training plan</h2><p>Give your plan a name, such as Marathon training, Strength programme, or LBA Fitness Tracker. You can change it later under My account.</p><form id="welcomeForm"><label class="field">Plan title <input id="welcomePlanTitle" required maxlength="70" value="LBA Fitness Tracker" autofocus></label><button type="submit" class="btn primary">Save plan name &amp; continue</button><div class="settings-feedback" id="welcomeFeedback" role="status" aria-live="polite"></div></form></dialog>
+<dialog id="welcomeDialog" class="settings-dialog" aria-labelledby="welcomeTitle">
+ <h2 id="welcomeTitle">Welcome to your fitness dashboard</h2>
+ <p>Choose how you would like to start. A training plan is optional, and you can add one at any time.</p>
+ <div class="choice-grid">
+  <button type="button" class="btn choice-card" id="welcomeLba"><strong>Use LBA programme</strong><small>Start with the original 25-week strength and mobility template. You can customise it.</small></button>
+  <button type="button" class="btn choice-card" id="welcomeCustom"><strong>Create my own plan</strong><small>Choose sessions, exercises and a weekly schedule.</small></button>
+  <button type="button" class="btn primary choice-card" id="welcomeBlank"><strong>Start without a plan</strong><small>Open a blank dashboard and log workouts whenever you like.</small></button>
+ </div><p class="settings-feedback" id="welcomeFeedback" role="status" aria-live="polite"></p>
+</dialog>
 <div class="wrap" id="lba" hidden>  
   <!-- 1. HERO -->  
   <header class="hero">  
-    <div class="eyebrow" id="heroEyebrow">Your training plan</div>  
-    <h1 id="heroPlanTitle">LBA Fitness Tracker</h1>  
+    <div class="eyebrow" id="heroEyebrow">Your fitness dashboard</div>  
+    <h1 id="heroPlanTitle">My fitness dashboard</h1>  
     <p class="sub" id="heroSub"></p>  
     <div class="stats">  
       <div class="stat" data-tip="Sessions done = min(planned KB days, KB days done) + min(planned mobility days, mobility days done), summed across the block."><div class="label">Done</div><div class="v num" id="stDone">—</div></div>  
@@ -619,6 +637,11 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted)}
     </div>  
   </nav>  
   <div id="viewPlan" role="tabpanel" aria-labelledby="navPlan">  
+  <section class="card blank-banner" id="blankBanner" hidden aria-labelledby="blankHeading">
+    <h2 id="blankHeading">Your dashboard is ready</h2>
+    <p>No plan selected. You can log a workout now, choose the LBA programme, or build a plan whenever you're ready.</p>
+    <div class="standalone-actions"><button type="button" class="btn primary" id="blankLog">+ Log a workout</button><button type="button" class="btn" id="blankLba">Use LBA template</button><button type="button" class="btn" id="blankPlan">Create a plan</button></div>
+  </section>
   <!-- 2. TODAY -->  
   <section class="card today" aria-labelledby="hToday">  
     <h2 id="hToday">Today</h2>  
@@ -627,17 +650,21 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted)}
     <div class="cirow">  
       <button type="button" class="cibox" id="ciBox" role="checkbox" aria-checked="false" aria-describedby="ciSmall"><span class="box" aria-hidden="true"></span><span class="t">Daily check-in<small id="ciSmall">Weight, sleep, back pain, energy, mood</small></span></button>  
     </div>  
-    <div class="tdbtns"><button type="button" class="btn primary bigbtn" id="beginWo">▶ Begin workout</button><button type="button" class="btn" id="swapToday">⇄ Swap today’s sessions</button></div>  
+    <div class="tdbtns"><button type="button" class="btn primary bigbtn" id="beginWo">▶ Begin workout</button><button type="button" class="btn" id="quickLog">+ Log a workout</button><button type="button" class="btn" id="swapToday">⇄ Swap today’s sessions</button></div>  
     <ul class="nudges" id="nudges" aria-live="polite"></ul>  
     <p class="msg" id="todayMsg" hidden></p>  
   </section>  
+  <section class="card" id="journalCard" aria-labelledby="journalTitle">
+    <h2 id="journalTitle">Recent workouts</h2><div id="journalList" aria-live="polite"></div>
+    <div class="standalone-actions"><button type="button" class="btn" id="journalLog">+ Log workout</button><button type="button" class="btn" id="journalHistory">View full history</button></div>
+  </section>
   <!-- WORKOUTS -->  
-  <section aria-labelledby="hWo">  
+  <section id="plannedWorkoutsSection" aria-labelledby="hWo">  
     <h2 id="hWo">Workouts <small class="muted" id="woCount" style="font-size:.8rem;font-weight:700;letter-spacing:0"></small></h2>  
     <div class="wolist" id="woList"></div>  
   </section>  
   <!-- 3. PLANNER -->  
-  <section aria-labelledby="hWeek">  
+  <section id="plannerSection" aria-labelledby="hWeek">  
     <h2 id="hWeek">Week by week</h2>  
     <div class="tabs" role="tablist" aria-label="Planner view">  
       <button type="button" class="tab" role="tab" id="tabWeek" aria-controls="weekView" aria-selected="true">Week</button>  
@@ -670,7 +697,7 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted)}
     </div>  
   </section>  
   <!-- 5. FULL PLAN -->  
-  <section>  
+  <section id="fullPlanSection">  
     <details class="card full" id="fullPlan">  
       <summary><h2 id="fullTitle">Full plan</h2><span class="chev" aria-hidden="true">›</span></summary>  
       <p class="msg" id="tblMsg" hidden></p>  
@@ -682,7 +709,7 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted)}
     </details>  
   </section>  
   <!-- BLOCK -->  
-  <section class="card blockbar" aria-labelledby="hBlk">  
+  <section class="card blockbar" id="blockSection" aria-labelledby="hBlk">  
     <div class="bbtop">  
       <div class="bbl">  
         <h2 id="hBlk">Training block</h2>  
@@ -816,6 +843,17 @@ footer{margin-top:28px;font-size:.78rem;color:var(--muted)}
       <footer class="dlgf"><button type="button" class="btn" id="swReset">Reset to plan</button><span class="sp"></span><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Save</button></footer>  
     </form>  
   </dialog>  
+  <dialog id="quickDlg" class="sdlg wide" aria-labelledby="quickTitle">
+   <form id="quickForm" novalidate>
+    <header class="dlgh"><div><div class="label">No plan required</div><h3 id="quickTitle">Log a workout</h3></div><button type="button" class="iconbtn" data-close aria-label="Close">×</button></header>
+    <div class="g2"><label class="f"><span>Workout name</span><input id="quickName" maxlength="80" required placeholder="e.g. Morning strength"></label><label class="f"><span>Date</span><input type="date" id="quickDate" required></label></div>
+    <div class="g2"><label class="f"><span>Type</span><select id="quickKind" class="sel"><option value="str">Strength / gym</option><option value="mob">Mobility / stretching</option></select></label><label class="f"><span>Duration (minutes)</span><input id="quickDuration" type="number" min="0" max="1440" step="1" placeholder="Optional"></label></div>
+    <p class="hint">Record exercises and sets if you want. You can also log a workout with just its name and date.</p>
+    <div id="quickExercises"></div><button type="button" class="btn" id="quickAddExercise">+ Add exercise</button>
+    <p class="err" id="quickError" aria-live="polite"></p>
+    <footer class="dlgf"><span class="sp"></span><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Save workout</button></footer>
+   </form>
+  </dialog>
   <dialog id="lgDlg" class="sdlg wide" aria-labelledby="lgTitle">  
     <form id="lgForm" novalidate>  
       <header class="dlgh"><div style="min-width:0"><div class="label" id="lgSub">Edit logged workout</div><h3 id="lgTitle"></h3></div><button type="button" class="iconbtn" data-close aria-label="Close">×</button></header>  
@@ -984,7 +1022,7 @@ var DEFAULT_PLAN=[{str:null,mob:'flow'},{str:'wa',mob:'hip'},{str:null,mob:'flow
     BLOCKS=st.blocks.filter(function(b){return b&&b.id&&fromKey(b.start)&&Array.isArray(b.plan)&&b.plan.length===7;});  
     BLOCKS.forEach(function(b){if(b.end&&!fromKey(b.end))b.end=null;b.name=String(b.name||'Block');b.plan=b.plan.map(function(x){x=x||{};return {str:x.str&&SESS[x.str]?x.str:null,mob:x.mob&&SESS[x.mob]?x.mob:null};});});  
   }  
-  if(!BLOCKS.length){  
+  if(!BLOCKS.length&&!st&&(localStorage.getItem(LS_START)!==null||localStorage.getItem(LS_SESS)!==null)){  
     SESS=clone(DEFAULT_SESS);  
     Object.keys(SESS).forEach(function(k){SESS[k].orig=snap(DEFAULT_SESS[k]);});  
     try{var o=JSON.parse(localStorage.getItem(LS_SESS)||'null');if(o&&typeof o==='object')Object.keys(SESS).forEach(function(k){var x=o[k];if(x&&Array.isArray(x.ex)){SESS[k].ex=x.ex.filter(function(e){return e&&typeof e.n==='string'&&e.n.trim();});if(typeof x.fmt==='string')SESS[k].fmt=x.fmt;if(DEFAULT_SESS[k].amrap&&x.amrap>=1&&x.amrap<=120)SESS[k].amrap=x.amrap;}});}catch(e){}  
@@ -998,7 +1036,7 @@ var DEFAULT_PLAN=[{str:null,mob:'flow'},{str:'wa',mob:'hip'},{str:null,mob:'flow
     if(SESS[k].orig&&SESS[k].orig.ex)SESS[k].orig.ex.forEach(function(x,i){if(!x.id){var m=SESS[k].ex.filter(function(y){return nameKey(y.n)===nameKey(x.n);})[0];x.id=m?m.id:uid('x');}});});  
   var lchg=false;LOGS.forEach(function(l){(l.ex||[]).forEach(function(x){if(!x.id&&nameToId[nameKey(x.n)]){x.id=nameToId[nameKey(x.n)];lchg=true;}});});  
   if(lchg)saveLogs();  
-  try{localStorage.setItem(LS_BLOCKS,JSON.stringify({blocks:BLOCKS,sess:SESS}));localStorage.removeItem(LS_SESS);localStorage.removeItem(LS_START);}catch(e){}  
+  if(BLOCKS.length)try{localStorage.setItem(LS_BLOCKS,JSON.stringify({blocks:BLOCKS,sess:SESS}));localStorage.removeItem(LS_SESS);localStorage.removeItem(LS_START);}catch(e){}  
 })();  
 function saveSess(){try{localStorage.setItem(LS_BLOCKS,JSON.stringify({blocks:BLOCKS,sess:SESS}));}catch(e){}}  
 function isEditedS(s){if(!s||!s.orig)return false;return JSON.stringify({a:s.ex,b:s.fmt||'',c:s.amrap||null})!==JSON.stringify({a:s.orig.ex,b:s.orig.fmt||'',c:s.orig.amrap||null});}  
@@ -1036,7 +1074,8 @@ function blockSessIds(b){var s={},a=[];b.plan.forEach(function(p){[p.str,p.mob].
 function planCounts(b){var s=0,m=0;b.plan.forEach(function(p){if(p.str&&SESS[p.str])s++;if(p.mob&&SESS[p.mob])m++;});return {s:s,m:m};}  
 function blkRange(b){var s=blkStart(b),e=blkEnd(b);return fmt(s)+(s.getFullYear()!==(e||s).getFullYear()?' '+s.getFullYear():'')+' – '+(e?fmtY(e):'ongoing');}  
 function blkWeeks(b){var e=blkEnd(b);return e?Math.ceil((Math.round((e-blkStart(b))/864e5)+1)/7):null;}  
-function VB(){var b=null;BLOCKS.forEach(function(x){if(x.id===state.blockId)b=x;});if(b)return b;  
+var EMPTY_BLOCK={id:'__no_plan__',name:'No plan selected',title:'My fitness dashboard',start:null,end:null,plan:[{str:null,mob:null},{str:null,mob:null},{str:null,mob:null},{str:null,mob:null},{str:null,mob:null},{str:null,mob:null},{str:null,mob:null}]};
+function VB(){if(!BLOCKS.length){EMPTY_BLOCK.start=dkey(mondayOf(today));EMPTY_BLOCK.end=dkey(addDays(mondayOf(today),34));return EMPTY_BLOCK;}var b=null;BLOCKS.forEach(function(x){if(x.id===state.blockId)b=x;});if(b)return b;  
   b=blockAt(today);if(!b){BLOCKS.forEach(function(x){if(blkStart(x)<=today)b=x;});}if(!b)b=BLOCKS[0];state.blockId=b.id;return b;}  
 /* ---------- DATES ---------- */  
 var DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];  
@@ -1212,7 +1251,13 @@ function milestones(){
 var ST_LABEL={none:'No sessions',on:'On target',under:'Under',over:'Over',this:'This week',upcoming:'Upcoming',nodata:'No data',awaiting:'Awaiting data'};  
 var ST_TIP={none:'No sessions planned this week.',on:'80–115% of planned sessions done.',under:'Below 80% of planned sessions.',over:'Above 115% of planned sessions.',this:'Current week — judged once it finishes.',upcoming:'Future week.',nodata:'No Strava data loaded — upload activities.csv.',awaiting:'This week ended after your export was made, so it can’t be judged yet. Upload a newer activities.csv.'};  
 function chipSt(st){return '<span class="st '+st+'" tabindex="0" data-tip="'+esc(ST_TIP[st])+'">'+ST_LABEL[st]+'</span>';}  
-function renderHero(){  
+function renderHero(){
+  if(!BLOCKS.length){
+    $('heroPlanTitle').textContent='My fitness dashboard';document.title='My fitness dashboard · Fitness Tracker';
+    $('heroEyebrow').textContent='Your workouts, your way';$('heroSub').textContent='No plan selected · '+LOGS.length+' workouts logged';
+    $('stDone').textContent=LOGS.filter(function(l){return l.kind==='str'||l.kind==='mob';}).length;
+    $('stDue').textContent='—';$('stTotal').textContent='—';return;
+  }
   var tt=$('stTotal');if(M.open){tt.textContent='Ongoing';tt.classList.add('na');}else{tt.textContent=M.total;tt.classList.remove('na');}  
   $('stDue').textContent=M.due;  
   var d=$('stDone');  
@@ -1247,7 +1292,7 @@ function renderToday(){
   if(!cb){  
     box.innerHTML='';msg.hidden=false;  
     var nx=null;BLOCKS.forEach(function(b){if(!nx&&blkStart(b)>today)nx=b;});  
-    msg.textContent=nx?'No workouts planned today — your next block, “'+nx.name+'”, starts '+fmtY(blkStart(nx))+'.':'No active training block. Use “+ New block” to start one.';  
+    msg.textContent=nx?'No workouts planned today — your next block, “'+nx.name+'”, starts '+fmtY(blkStart(nx))+'.':(!BLOCKS.length?'No plan needed. Log a workout and it will appear here and in Tracking → Lift history.':'No active training block. You can log a workout or create a new block.');  
     var bw0=$('beginWo');bw0.hidden=!RUN;bw0.textContent='▶ Resume workout in progress';  
     $('swapToday').hidden=true;renderNudges(null);  
     return;  
@@ -1427,7 +1472,12 @@ function renderAll(resetSel){
   fillSelect();buildMonths();  
   if(resetSel){var tm=0;state.months.forEach(function(m,i){if(m.getFullYear()===today.getFullYear()&&m.getMonth()===today.getMonth())tm=i;});state.mo=tm;}  
   state.mo=Math.max(0,Math.min(state.months.length-1,state.mo|0));  
-  renderCal();renderHero();renderDataBar();renderToday();renderWeek();renderMedals();renderTable();renderBlockBar();renderCheckins();renderWorkouts();if($('hist'))renderHistory();if($('rvBody'))renderReview();if($('bkInfo'))renderBackup();  
+  var hasPlans=BLOCKS.length>0;
+  $('blankBanner').hidden=hasPlans;$('plannedWorkoutsSection').hidden=!hasPlans;$('plannerSection').hidden=!hasPlans;$('fullPlanSection').hidden=!hasPlans;$('blockSection').hidden=!hasPlans;
+  if(hasPlans)renderCal();renderHero();renderDataBar();renderToday();
+  if(hasPlans){renderWeek();renderMedals();renderTable();renderBlockBar();renderWorkouts();}
+  else{$('stDone').classList.remove('na');$('stTotal').classList.add('na');$('stDue').classList.add('na');}
+  renderJournal();renderCheckins();if($('hist'))renderHistory();if($('rvBody'))renderReview();if($('bkInfo'))renderBackup();  
 }  
 /* ---------- EVENTS ---------- */  
 function readFile(file){  
@@ -1724,15 +1774,19 @@ function nbFromBlock(b){
   b.plan.forEach(function(p){['str','mob'].forEach(function(k){var id=p[k];if(id&&SESS[id]&&!map[id]){var c=copySess(SESS[id]);map[id]=c.id;NB.sess[c.id]=c;NB.order.push(c.id);}});});  
   NB.plan=b.plan.map(function(p){return {str:p.str&&map[p.str]?map[p.str]:null,mob:p.mob&&map[p.mob]?map[p.mob]:null};});  
 }  
-function nbBlank(){NB.sess={};NB.order=[];NB.plan=[0,1,2,3,4,5,6].map(function(){return {str:null,mob:null};});}  
+function nbBlank(){NB.sess={};NB.order=[];NB.plan=[0,1,2,3,4,5,6].map(function(){return {str:null,mob:null};});}
+function nbLba(){NB.sess={};NB.order=[];var ids={};Object.keys(DEFAULT_SESS).forEach(function(k){var c=copySess(DEFAULT_SESS[k]);NB.sess[c.id]=c;NB.order.push(c.id);ids[k]=c.id;});NB.plan=clone(DEFAULT_PLAN).map(function(x){return {str:x.str?ids[x.str]:null,mob:x.mob?ids[x.mob]:null};});}  
 function nbAdd(s){NB.sess[s.id]=s;NB.order.push(s.id);}  
-function openNew(){  
-  NB={};  
+function openNew(source){
+  source=(source==='lba'||source==='blank')?source:null;NB={};  
   var sd=blockAt(today)?addDays(mondayOf(today),7):mondayOf(today);  
-  $('nbName').value='Block '+(BLOCKS.length+1);$('nbPlanTitle').value=(M.block.title||'LBA Fitness Tracker');$('nbStart').value=dkey(sd);$('nbWeeks').value=25;$('nbEndDate').value=dkey(addDays(sd,25*7-1));  
+  $('nbName').value=source==='lba'?'LBA Plan':'Block '+(BLOCKS.length+1);$('nbPlanTitle').value=source==='lba'?'LBA Fitness Tracker':(BLOCKS.length?(M.block.title||'My training plan'):'My training plan');$('nbStart').value=dkey(sd);$('nbWeeks').value=25;$('nbEndDate').value=dkey(addDays(sd,25*7-1));  
   nbD.querySelector('input[name=nbLen][value=weeks]').checked=true;  
   var f='';BLOCKS.slice().reverse().forEach(function(b){f+='<option value="'+esc(b.id)+'">Copy sessions &amp; weekly plan from “'+esc(b.name)+'”</option>';});  
-  $('nbFrom').innerHTML=f+'<option value="">Start blank</option>';$('nbFrom').value=M.block.id;nbFromBlock(M.block);  
+  $('nbFrom').innerHTML=f+'<option value="__lba__">LBA programme template</option><option value="">Start blank</option>';
+  if(source==='lba'){$('nbFrom').value='__lba__';nbLba();}
+  else if(source==='blank'||!BLOCKS.length){$('nbFrom').value='';nbBlank();}
+  else{$('nbFrom').value=M.block.id;nbFromBlock(M.block);}  
   var seen={},l='';  
   BLOCKS.forEach(function(b){b.plan.forEach(function(p){[p.str,p.mob].forEach(function(id){if(id&&SESS[id]&&!seen[id]){seen[id]=1;l+='<option value="'+esc(id)+'">'+esc(SESS[id].name)+' · '+esc(kindLbl(SESS[id]))+' · from '+esc(b.name)+'</option>';}});});});  
   $('nbLib').innerHTML=l||'<option value="">No previous sessions</option>';  
@@ -1776,13 +1830,13 @@ function drawNb(){
   $('nbPlan').innerHTML=p+'<p class="hint">Days with no sessions are rest days.</p>';  
   nbHint();  
 }  
-$('blkNew').addEventListener('click',openNew);  
+$('blkNew').addEventListener('click',function(){openNew();});  
 nbD.addEventListener('input',function(e){var id=e.target.getAttribute('data-nbname');if(id&&NB.sess[id]){NB.sess[id].name=e.target.value;return;}nbHint();});  
 nbD.addEventListener('change',function(e){  
   var t=e.target;  
   if(t.hasAttribute('data-nbp')){NB.plan[+t.getAttribute('data-nbp')][t.getAttribute('data-k')]=t.value||null;nbHint();return;}  
   if(t.hasAttribute('data-nbname')){drawNb();return;}  
-  if(t.id==='nbFrom'){var b=null;BLOCKS.forEach(function(x){if(x.id===t.value)b=x;});if(b)nbFromBlock(b);else nbBlank();drawNb();return;}  
+  if(t.id==='nbFrom'){var b=null;BLOCKS.forEach(function(x){if(x.id===t.value)b=x;});if(t.value==='__lba__')nbLba();else if(b)nbFromBlock(b);else nbBlank();drawNb();return;}
   nbHint();  
 });  
 nbD.addEventListener('click',function(e){  
@@ -2004,6 +2058,54 @@ $('woList').addEventListener('toggle',function(e){var d=e.target;if(d.matches&&d
 $('woList').addEventListener('click',function(e){  
   var u=e.target.closest('[data-upkg]');if(u){var pp=u.getAttribute('data-upkg').split('|'),S=SESS[pp[0]];if(!S)return;S.ex.forEach(function(x){if(x.id===pp[1])x.kg=Number(pp[2]);});saveSess();renderAll(false);return;}  
   var b=e.target.closest('[data-woedit]');if(b)openEx([b.getAttribute('data-woedit')],null,SESS,{edit:true});});  
+/* ---------- PLAN-OPTIONAL WORKOUT JOURNAL ---------- */
+function renderJournal(){
+  var recent=sortedLogs().filter(function(l){return l.kind==='str'||l.kind==='mob';}).slice(0,5);
+  $('journalList').innerHTML=recent.map(function(l){return '<div class="hrow"><div class="hh"><b>'+esc(l.name)+'</b><span class="muted">'+fmtY(fromKey(l.day))+' · '+(l.kind==='mob'?'Mobility':'Strength')+(l.durSecs?' · '+mins(l.durSecs):'')+'</span></div>'+(l.ex&&l.ex.length?'<span class="muted">'+l.ex.length+' exercise'+(l.ex.length===1?'':'s')+' recorded</span>':'')+'</div>';}).join('')||'<p class="msg">No workouts logged yet. Your first workout will appear here once saved.</p>';
+}
+function openQuick(){
+  if(RUN){WO.screen='run';drawWo();woOpen();return;}
+  $('quickForm').reset();$('quickDate').value=dkey(today);$('quickDate').max=dkey(today);
+  $('quickExercises').innerHTML='';$('quickError').textContent='';openD($('quickDlg'));
+}
+function addQuickExercise(){
+  var el=document.createElement('div');el.className='quick-ex';
+  el.innerHTML='<label class="f"><span>Exercise name</span><input data-q="name" maxlength="80" required placeholder="e.g. Goblet squat"></label>'+
+   '<div class="g2"><label class="f"><span>Sets</span><input data-q="sets" type="number" min="1" max="100" step="1" value="1"></label>'+
+   '<label class="f"><span>Reps per set</span><input data-q="reps" type="number" min="0" max="999" step="1" placeholder="Optional"></label>'+
+   '<label class="f"><span>Weight (kg)</span><input data-q="kg" type="number" min="0" max="200" step="0.5" placeholder="Optional"></label>'+
+   '<label class="f"><span>Seconds per set</span><input data-q="secs" type="number" min="0" max="7200" step="1" placeholder="For timed work"></label></div>'+
+   '<button type="button" class="btn" data-remove-quick>Remove exercise</button>';
+  $('quickExercises').appendChild(el);el.querySelector('input').focus();
+}
+$('quickAddExercise').addEventListener('click',addQuickExercise);
+$('quickExercises').addEventListener('click',function(e){if(e.target.closest('[data-remove-quick]'))e.target.closest('.quick-ex').remove();});
+['quickLog','blankLog','journalLog'].forEach(function(k){$(k).addEventListener('click',openQuick);});
+$('journalHistory').addEventListener('click',function(){setTab('track');$('hHist').scrollIntoView();});
+$('blankLba').addEventListener('click',function(){openNew('lba');});
+$('blankPlan').addEventListener('click',function(){openNew('blank');});
+$('quickForm').addEventListener('submit',function(e){
+  e.preventDefault();var name=$('quickName').value.trim(),day=fromKey($('quickDate').value),duration=$('quickDuration').value.trim(),secs=duration===''?0:Number(duration)*60,ex=[],err='';
+  if(!name||name.length>80)err='Enter a workout name (up to 80 characters).';
+  else if(!day||day>today)err='Choose today or a past date.';
+  else if(!Number.isFinite(secs)||secs<0||secs>86400||secs%60)err='Duration must be 0–1440 whole minutes.';
+  if(!err)[].forEach.call($('quickExercises').querySelectorAll('.quick-ex'),function(row){
+    var get=function(k){return row.querySelector('[data-q="'+k+'"]');};
+    var xn=get('name').value.trim(),setN=Number(get('sets').value),rv=get('reps').value.trim(),kv=get('kg').value.trim(),sv=get('secs').value.trim();
+    var reps=rv===''?null:Number(rv),kg=kv===''?null:Number(kv),time=sv===''?null:Number(sv);
+    if(!xn||xn.length>80){err='Every exercise needs a name (up to 80 characters).';return;}
+    if(!Number.isInteger(setN)||setN<1||setN>100){err='Sets must be 1–100.';return;}
+    if(reps!==null&&(!Number.isInteger(reps)||reps<0||reps>999)){err='Reps must be whole numbers from 0–999.';return;}
+    if(kg!==null&&(!Number.isFinite(kg)||kg<0||kg>200||Math.round(kg*2)!==kg*2)){err='Weight must be 0–200 kg in 0.5 kg steps.';return;}
+    if(time!==null&&(!Number.isInteger(time)||time<0||time>7200)){err='Seconds must be whole numbers from 0–7200.';return;}
+    if(time===null&&reps===null){err='Enter reps or seconds for '+xn+'.';return;}
+    var timed=time!==null;
+    ex.push({id:uid('x'),n:xn,unit:timed?'sec':'reps',note:'',sets:Array.from({length:setN},function(){return timed?{secs:time}:{reps:reps,kg:kg};})});
+  });
+  if(err){$('quickError').textContent=err;return;}
+  LOGS.push({id:uid('w'),day:dkey(day),sid:null,kind:$('quickKind').value,name:name,start:day.getTime()+Date.now()%864e5,durSecs:secs,ex:ex,manual:false,standalone:true});
+  saveLogs();closeD($('quickDlg'));renderAll(false);
+});
 /* ---------- CHECK-IN GRAPHS (Tracking) ---------- */  
 var GR={range:'week',anchor:null};  
 var METRICS=[  
@@ -2500,8 +2602,9 @@ wd.addEventListener('cancel',function(e){e.preventDefault();if(WO.ask){WO.ask=nu
 loadData();renderAll(true);  
 (function(){var t='plan';try{t=localStorage.getItem(LS_TAB)||'plan';}catch(e){}setTab(t);})();  
 dashboardStatus.isBusy=function(){return !!RUN;};
-dashboardStatus.getPlan=function(){var b=M&&M.block;return b?{id:b.id,name:b.name,title:b.title||'LBA Fitness Tracker'}:null;};
-dashboardStatus.setPlanTitle=function(title){var b=M&&M.block;if(!b)return;title=String(title||'').trim();if(!title||title.length>70)throw Error('Enter a plan title (up to 70 characters).');b.title=title;saveSess();renderAll(false);};
+dashboardStatus.openNewPlan=function(source){openNew(source);};
+dashboardStatus.getPlan=function(){var b=M&&M.block;return BLOCKS.length&&b?{id:b.id,name:b.name,title:b.title||'LBA Fitness Tracker'}:null;};
+dashboardStatus.setPlanTitle=function(title){var b=M&&M.block;if(!BLOCKS.length||!b)return;title=String(title||'').trim();if(!title||title.length>70)throw Error('Enter a plan title (up to 70 characters).');b.title=title;saveSess();renderAll(false);};
 
 })();  
 
@@ -2644,8 +2747,8 @@ return dashboardStatus;
     const p=preferences(), plan=dashboard?.getPlan();
     $('accountEmail').textContent='Signed in: '+(signedInUser?.email||'');
     $('profileUsername').value=p.username||signedInUser?.user_metadata?.username||'';
-    $('profilePlanTitle').value=plan?.title||'LBA Fitness Tracker';
-    $('accountPlanHelp').textContent='This title applies to '+(plan?.name||'the current plan')+'.';
+    $('profilePlanTitle').value=plan?.title||'';$('profilePlanField').hidden=!plan;
+    $('accountPlanHelp').textContent=plan?'This title applies to '+plan.name+'.':'No plan selected. You can add one from your dashboard.';
     avatarDraft=p.avatar||null;$('profileImage').value='';
     imageAvatar($('profileAvatar'),avatarDraft,p.username);
     $('accountNewPassword').value='';$('accountConfirmPassword').value='';
@@ -2686,7 +2789,7 @@ return dashboardStatus;
     button.disabled=true;
     try {
       const username=$('profileUsername').value.trim(),title=$('profilePlanTitle').value.trim();
-      if (!title || title.length>70) throw Error('Enter a plan title (up to 70 characters).');
+      if (dashboard.getPlan() && (!title || title.length>70)) throw Error('Enter a plan title (up to 70 characters).');
       if (username && !/^[A-Za-z0-9_.]{3,20}$/.test(username)) throw Error('Username must be 3–20 letters, numbers, dots or underscores.');
       const previous=String(preferences().username||signedInUser?.user_metadata?.username||'').trim();
       // Call the RPC even for an unchanged, non-empty username. Older app
@@ -2694,7 +2797,7 @@ return dashboardStatus;
       if (username || previous) {
         await request('/rest/v1/rpc/set_my_username',{method:'POST',body:JSON.stringify({p_username:username})},true);
       }
-      dashboard.setPlanTitle(title);
+      if(dashboard.getPlan())dashboard.setPlanTitle(title);
       savePreferences({username,avatar:avatarDraft});refreshAccountUI();
       feedback('profileFeedback','Account saved · syncing to cloud');
     } catch(ex){feedback('profileFeedback',errorText(ex),true);}
@@ -2708,11 +2811,18 @@ return dashboardStatus;
     catch(ex){feedback('accountPasswordFeedback',errorText(ex),true);}
     finally{button.disabled=false;}
   });
-  $('welcomeForm').addEventListener('submit',async e=>{
-    e.preventDefault();
-    try {const name=$('welcomePlanTitle').value.trim();dashboard.setPlanTitle(name);await cloud.sync();$('welcomeDialog').close();}
-    catch(ex){feedback('welcomeFeedback',errorText(ex),true);}
-  });
+  function finishWelcome(choice){
+    try {
+      savePreferences({onboardingComplete:true});
+      $('welcomeDialog').close();
+      if(choice==='lba')dashboard.openNewPlan('lba');
+      else if(choice==='custom')dashboard.openNewPlan('blank');
+      cloud.sync().catch(ex=>feedback('welcomeFeedback',errorText(ex),true));
+    } catch(ex){feedback('welcomeFeedback',errorText(ex),true);}
+  }
+  $('welcomeBlank').addEventListener('click',()=>finishWelcome('blank'));
+  $('welcomeLba').addEventListener('click',()=>finishWelcome('lba'));
+  $('welcomeCustom').addEventListener('click',()=>finishWelcome('custom'));
   function pendingKey() { return 'lbaPending.v1.' + userId; }
   // Map individual records to the original dashboard's localStorage-shaped keys.
   function split(key, raw) {
@@ -2863,7 +2973,7 @@ return dashboardStatus;
         } catch(e) { report('Could not import: ' + errorText(e),true); }
         finally { busy(false); }
       };
-      $('legacyNo').onclick = async () => { $('legacyPanel').dataset.handled = '1'; await openApp(who); modal('welcomeDialog'); };
+      $('legacyNo').onclick = async () => { $('legacyPanel').dataset.handled = '1'; await openApp(who); if(!preferences().onboardingComplete)modal('welcomeDialog'); };
       return;
     }
     await openApp(who);
@@ -2880,7 +2990,7 @@ return dashboardStatus;
     const isNewAccount = cloud.isRemoteEmpty && !$('legacyPanel').dataset.handled;
     dashboard = startDashboard(cloud.store, cloud);
     refreshAccountUI();
-    if (isNewAccount) modal('welcomeDialog');
+    if (isNewAccount && !preferences().onboardingComplete) modal('welcomeDialog');
     await cloud.sync().catch(() => {});
     // Synchronise between signed-in devices, without interrupting a workout or an open form.
     // Compare record payloads rather than timestamps (which also change on our own writes).
